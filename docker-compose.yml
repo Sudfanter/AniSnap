@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  backend-java:
+    build:
+      context: ./backend-java
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - PYTHON_WORKER_URL=http://python-ai:5000
+    depends_on:
+      - python-ai
+
+  python-ai:
+    build:
+      context: ./worker-python
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+
+  frontend:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    depends_on:
+      - backend-java
+  
